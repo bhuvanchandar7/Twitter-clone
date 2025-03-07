@@ -50,22 +50,24 @@ class UserManagementSystem:
         """
         Handle user login process.
         """
-        self._clear_screen()
-        print("\n--- Login ---")
-        user_id = input("User ID: ")
-        password = getpass.getpass("Password: ")
+        while True:
+            self._clear_screen()
+            print("\n--- Login ---")
+            user_id = input("User ID: ")
+            password = getpass.getpass("Password: ")
 
-        # Validate login credentials
-        self.cursor.execute('SELECT * FROM users WHERE usr = ? AND pwd = ?', (user_id, password))
-        user = self.cursor.fetchone()
+            # Validate login credentials
+            self.cursor.execute('SELECT * FROM users WHERE usr = ? AND pwd = ?', (user_id, password))
+            user = self.cursor.fetchone()
 
-        if user:
-            print("\nLogin successful!")
-            input("Press Enter to continue...")
-            self.logged_in_menu(user_id)
-        else:
-            print("\nInvalid user ID or password.")
-            input("Press Enter to try again...")
+            if user:
+                print("\nLogin successful!")
+                input("Press Enter to continue...")
+                self.logged_in_menu(user_id)
+                break  # Exit the login loop after successful login
+            else:
+                print("\nInvalid user ID or password.")
+                input("Press Enter to try again...")
 
     def signup(self):
         """
@@ -152,7 +154,9 @@ class UserManagementSystem:
                 print("\nView Tweets feature coming soon!")
                 input("Press Enter to continue...")
             elif choice == '3':
-                break
+                print("\nLogging out...")
+                input("Press Enter to continue...")
+                return  # Return to the main menu
             else:
                 input("Invalid choice. Press Enter to try again...")
 
