@@ -1,4 +1,5 @@
 import getpass
+import sqlite3
 
 class Auth:
     def __init__(self, db):
@@ -7,11 +8,20 @@ class Auth:
         """
         self.db = db
 
+    def _clear_screen(self):
+        """
+        Clear the terminal screen.
+        """
+        import os
+        os.system('cls' if os.name == 'nt' else 'clear')
+
     def login(self):
         """
         Handle user login.
         """
         while True:
+            self._clear_screen()  # Clear the screen before displaying the login screen
+            print("\n--- Login ---")
             user_id = input("User ID: ")
             password = getpass.getpass("Password: ")
 
@@ -20,6 +30,7 @@ class Auth:
 
             if user:
                 print("\nLogin successful!")
+                input("Press Enter to continue...")
                 return user[0]  # Return the user ID
             else:
                 print("\nInvalid user ID or password.")
@@ -29,6 +40,8 @@ class Auth:
         """
         Handle user signup.
         """
+        self._clear_screen()  # Clear the screen before displaying the signup screen
+        print("\n--- Sign Up ---")
         name = input("Full Name: ")
         email = input("Email: ")
         while '@' not in email or '.' not in email:
