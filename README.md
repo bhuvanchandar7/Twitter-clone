@@ -11,3 +11,4 @@
 
 
 # Work Breakdown Strategy
+[Project Board](https://github.com/orgs/cmput291-w25/projects/6)
