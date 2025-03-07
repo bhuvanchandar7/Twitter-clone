@@ -1,13 +1,15 @@
 import sqlite3
 
 class Database:
-    def __init__(self, db_name):
-        """
-        Initialize the database connection.
-        """
-        self.conn = sqlite3.connect(db_name)
+    def __init__(self, db_name='twitter.db'):
+        script_dir = os.path.dirname(os.path.abspath(__file__))  # Get the directory of the current script
+        db_path = os.path.join(script_dir, db_name)  # Construct the full path to the database
+
+        if not os.path.exists(db_path):
+            raise FileNotFoundError(f"Database file '{db_name}' not found in script directory: {script_dir}")
+
+        self.conn = sqlite3.connect(db_path)
         self.cursor = self.conn.cursor()
-        self._enable_foreign_keys()
         self._create_tables()
 
     def _enable_foreign_keys(self):
