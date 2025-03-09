@@ -69,7 +69,8 @@ class TwitterClone:
             elif choice == '3':
                 self.search_users(user_id)
             elif choice == '4':
-                self.compose_tweet.post_tweet(user_id)    
+                self.compose_tweet.post_tweet(user_id)
+                input("Press Enter to Continue")
             elif choice == '5':
                 self.profile_menu(user_id)
             elif choice == '6':
