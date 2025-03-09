@@ -61,7 +61,7 @@ class TwitterClone:
             choice = input("\nEnter your choice (1-7): ")
             
             #All these are placeholder func that are yet to be implemented
-            
+            self._clear_screen()
             if choice == '1':
                 self.view_tweets_from_followed(user_id)
             elif choice == '2':
