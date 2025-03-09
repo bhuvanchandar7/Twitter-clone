@@ -33,6 +33,73 @@ class Database:
             pwd TEXT NOT NULL
         )
         ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS follows (
+            flwer INTEGER,
+            flwee INTEGER,
+            start_date DATE,
+            PRIMARY KEY (flwer, flwee),
+            FOREIGN KEY (flwer) REFERENCES users(usr) ON DELETE CASCADE,
+            FOREIGN KEY (flwee) REFERENCES users(usr) ON DELETE CASCADE
+        )
+        ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS lists (
+            owner_id INTEGER,
+            lname TEXT,
+            PRIMARY KEY (owner_id, lname),
+            FOREIGN KEY (owner_id) REFERENCES users(usr) ON DELETE CASCADE
+        )
+        ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS include (
+            owner_id INTEGER,
+            lname TEXT,
+            tid INTEGER,
+            PRIMARY KEY (owner_id, lname, tid),
+            FOREIGN KEY (owner_id, lname) REFERENCES lists(owner_id, lname) ON DELETE CASCADE,
+            FOREIGN KEY (tid) REFERENCES tweets(tid) ON DELETE CASCADE
+        )
+        ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS tweets (
+            tid INTEGER PRIMARY KEY AUTOINCREMENT,
+            writer_id INTEGER,
+            text TEXT NOT NULL,
+            tdate DATE, 
+            ttime TIME,
+            replyto_tid INTEGER,
+            FOREIGN KEY (writer_id) REFERENCES users(usr) ON DELETE CASCADE,
+            FOREIGN KEY (replyto_tid) REFERENCES tweets(tid) ON DELETE CASCADE
+        )
+        ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS retweets (
+            tid INTEGER,
+            retweeter_id INTEGER, 
+            writer_id INTEGER, 
+            spam INTEGER,
+            rdate DATE,
+            PRIMARY KEY (tid, retweeter_id),
+            FOREIGN KEY (tid) REFERENCES tweets(tid) ON DELETE CASCADE,
+            FOREIGN KEY (retweeter_id) REFERENCES users(usr) ON DELETE CASCADE,
+            FOREIGN KEY (writer_id) REFERENCES users(usr) ON DELETE CASCADE
+        )
+        ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS hashtag_mentions (
+            tid INTEGER,
+            term TEXT,
+            PRIMARY KEY (tid, term),
+            FOREIGN KEY (tid) REFERENCES tweets(tid) ON DELETE CASCADE
+        )
+        ''')
         self.conn.commit()
 
     def execute_query(self, query, params=None):
