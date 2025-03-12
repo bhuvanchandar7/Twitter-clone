@@ -2,7 +2,7 @@ import sqlite3
 import os
 
 class Database:
-    def __init__(self, db_name='twitter.db'):
+    def __init__(self, db_name='prj-sample_W2025.db'):
         script_dir = os.path.dirname(os.path.abspath(__file__))  # Get the directory of the current script
         db_path = os.path.join(script_dir, db_name)  # Construct the full path to the database
 
