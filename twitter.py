@@ -1,5 +1,6 @@
 from database import Database
 from auth import Auth
+from ComposeTweets import TweetCompose
 import os
 
 class TwitterClone:
@@ -9,6 +10,7 @@ class TwitterClone:
         """
         self.db = Database('twitter.db')
         self.auth = Auth(self.db)
+        self.compose_tweet = TweetCompose(self.db)
 
     def _clear_screen(self):
         """
@@ -59,7 +61,7 @@ class TwitterClone:
             choice = input("\nEnter your choice (1-7): ")
             
             #All these are placeholder func that are yet to be implemented
-            
+            self._clear_screen()
             if choice == '1':
                 self.view_tweets_from_followed(user_id)
             elif choice == '2':
@@ -67,7 +69,8 @@ class TwitterClone:
             elif choice == '3':
                 self.search_users(user_id)
             elif choice == '4':
-                self.compose_tweet(user_id)
+                self.compose_tweet.post_tweet(user_id)
+                input("Press Enter to Continue")
             elif choice == '5':
                 self.profile_menu(user_id)
             elif choice == '6':
