@@ -1,6 +1,7 @@
 from database import Database
 from auth import Auth
 from ComposeTweets import TweetCompose
+from ViewTweets import TweetViewer  
 import os
 
 class TwitterClone:
@@ -8,9 +9,10 @@ class TwitterClone:
         """
         Initialize the Twitter Clone system.
         """
-        self.db = Database('twitter.db')
+        self.db = Database('prj-sample_W2025.db')
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
+        self.view_tweets = TweetViewer(self.db)
 
     def _clear_screen(self):
         """
@@ -63,7 +65,7 @@ class TwitterClone:
             #All these are placeholder func that are yet to be implemented
             self._clear_screen()
             if choice == '1':
-                self.view_tweets_from_followed(user_id)
+                self.view_tweets.view_tweets_from_followed(user_id)
             elif choice == '2':
                 self.search_tweets(user_id)
             elif choice == '3':
