@@ -82,7 +82,7 @@ class TwitterClone:
                 self.compose_tweet.post_tweet(user_id)
                 input("Press Enter to Continue")
             elif choice == '5':
-                self.profile_menu(user_id)
+                self.user_management.profile_menu(user_id)  # Use UserManagement for profile menu
             elif choice == '6':
                 self.fav_list.list_favorite_lists(user_id)
             elif choice == '7':
@@ -90,47 +90,6 @@ class TwitterClone:
                 break
             else:
                 input("Invalid choice. Press Enter to try again...")
-
-    def profile_menu(self, user_id):
-        """
-        Display the profile submenu.
-        """
-        while True:
-            self._clear_screen()  # Clear the screen before displaying the profile menu
-            print("\n--- Profile ---")
-            print("1. Your Profile")
-            print("2. Your Followers")
-            print("3. Go Back")
-            
-            choice = input("Enter your choice (1-3): ")
-            
-            if choice == '1':
-                self.view_profile(user_id)
-            elif choice == '2':
-                self.user_management.list_followers(user_id)
-            elif choice == '3':
-                break
-            else:
-                print("Invalid choice. Please try again.")
-
-    def view_profile(self, user_id):
-        """
-        Display the logged-in user's profile.
-        """
-        self._clear_screen()  # Clear the screen before displaying the profile
-        user = self.db.fetch_one('SELECT name, email, phone FROM users WHERE usr = ?', (user_id,))
-        print("\n--- Your Profile ---")
-        print(f"Name: {user[0]}")
-        print(f"Email: {user[1]}")
-        print(f"Phone: {user[2] or 'Not provided'}")
-        input("\nPress Enter to continue...")
-        
-    # def view_tweets_from_followed(self, user_id):
-    #     """
-    #     Placeholder for viewing tweets from followed users.
-    #     """
-    #     print("\nThis feature is not yet implemented.")
-    #     input("\nPress Enter to continue...")
 
     def close(self):
         """

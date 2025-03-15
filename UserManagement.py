@@ -1,22 +1,60 @@
-"""
-handles user profile management and favorite lists functionality:
-
-List followers with pagination support
-View follower details
-Follow/unfollow users
-View tweet details
-"""
 from datetime import date
+import os
 
 class UserManagement:
     def __init__(self, db):
         """
         Initialize UserManagement with a database instance.
-        Handles user profiles and followers.
+        Handles user profiles, followers, and favorite lists.
         """
         self.db = db
 
+    def _clear_screen(self):
+        """
+        Clear the terminal screen.
+        """
+        os.system('cls' if os.name == 'nt' else 'clear')
+
     #----------------------- USER PROFILE FUNCTIONALITY -----------------------#
+
+    def profile_menu(self, user_id):
+        """
+        Display the profile submenu.
+        """
+        while True:
+            self._clear_screen()
+            print("\n--- Profile ---")
+            print("1. Your Profile")
+            print("2. Your Followers")
+            print("3. Go Back")
+            
+            choice = input("Enter your choice (1-3): ")
+            
+            if choice == '1':
+                self.view_profile(user_id)
+            elif choice == '2':
+                self.list_followers(user_id)
+            elif choice == '3':
+                break
+            else:
+                print("Invalid choice. Please try again.")
+                input("\nPress Enter to continue...")
+                self._clear_screen()
+
+    def view_profile(self, user_id):
+        """
+        Display the logged-in user's profile.
+        """
+        self._clear_screen()
+        user = self.db.fetch_one('SELECT name, email, phone FROM users WHERE usr = ?', (user_id,))
+        print("\n--- Your Profile ---")
+        print(f"Name: {user[0]}")
+        print(f"Email: {user[1]}")
+        print(f"Phone: {user[2] or 'Not provided'}")
+        input("\nPress Enter to continue...")
+        self._clear_screen()
+
+    #----------------------- FOLLOWERS FUNCTIONALITY -----------------------#
     
     def list_followers(self, user_id):
         """
@@ -24,6 +62,7 @@ class UserManagement:
         Display 5 at a time.
         Allow selecting a follower to see more details.
         """
+        self._clear_screen()
         # Get all followers of the current user
         query = '''
         SELECT u.usr, u.name
@@ -37,12 +76,14 @@ class UserManagement:
         if not followers:
             print("\nYou don't have any followers yet.")
             input("\nPress Enter to continue...")
+            self._clear_screen()
             return
         
         offset = 0
         total_followers = len(followers)
         
         while True:
+            self._clear_screen()
             print("\n--- Your Followers ---")
             # Display 5 followers at a time
             end_idx = min(offset + 5, total_followers)
@@ -61,6 +102,7 @@ class UserManagement:
             try:
                 choice = int(input("\nSelect a follower to view details (or 0 to go back): "))
                 if choice == 0:
+                    self._clear_screen()
                     return
                 
                 if 1 <= choice <= min(5, end_idx - offset):
@@ -69,9 +111,11 @@ class UserManagement:
                 else:
                     print("Invalid choice. Please try again.")
                     input("\nPress Enter to continue...")
+                    self._clear_screen()
             except ValueError:
                 print("Please enter a number.")
                 input("\nPress Enter to continue...")
+                self._clear_screen()
 
     def view_follower_details(self, current_user_id, follower_id):
         """
@@ -82,12 +126,14 @@ class UserManagement:
         - Recent tweets (up to 3)
         - Options to follow or see more tweets
         """
+        self._clear_screen()
         # Get follower information
         follower_info = self.db.fetch_one('SELECT usr, name, email FROM users WHERE usr = ?', (follower_id,))
         
         if not follower_info:
             print("\nUser not found.")
             input("\nPress Enter to continue...")
+            self._clear_screen()
             return
         
         # Count tweets
@@ -163,13 +209,16 @@ class UserManagement:
                     self.view_more_tweets(follower_id)
                     return
                 elif choice == 3:
+                    self._clear_screen()
                     return
                 else:
                     print("Invalid choice. Please try again.")
                     input("\nPress Enter to continue...")
+                    self._clear_screen()
             except ValueError:
                 print("Please enter a number.")
                 input("\nPress Enter to continue...")
+                self._clear_screen()
 
     #----------------------- UTILITY FUNCTIONS -----------------------#
     
@@ -228,6 +277,7 @@ class UserManagement:
         offset = 0
         
         while True:
+            self._clear_screen()
             # Get total tweet count
             total_tweets = self.db.fetch_one(
                 'SELECT COUNT(*) FROM tweets WHERE writer_id = ?',
@@ -277,7 +327,9 @@ class UserManagement:
             elif choice == 'n' and offset + 5 < total_tweets:
                 offset += 5
             elif choice == 'b':
+                self._clear_screen()
                 return
             else:
                 print("Invalid choice. Please try again.")
                 input("\nPress Enter to continue...")
+                self._clear_screen()
