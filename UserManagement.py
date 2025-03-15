@@ -1,3 +1,13 @@
+"""
+handles user profile management and favorite lists functionality:
+
+List followers with pagination support
+View follower details
+Manage favorite lists (create, rename, delete)
+Add/remove tweets from lists
+Follow/unfollow users
+View tweet details
+"""
 from datetime import date
 
 class UserManagement:
