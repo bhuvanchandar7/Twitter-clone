@@ -16,7 +16,7 @@ class TwitterClone:
         self.compose_tweet = TweetCompose(self.db)
         self.search_interact = SearchInteract(self.db)
         self.user_management = UserManagement(self.db)
-        self.tweet_search = TweetSearch(self.db, self.compose_tweet)  # ✅ Fix: Pass tweet_actions
+        self.tweet_search = TweetSearch(self.db, self.compose_tweet)  
 
         # Set up cross-references
         self.search_interact.set_tweet_composer(self.compose_tweet)
@@ -64,7 +64,7 @@ class TwitterClone:
             if choice == '1':
                 self.view_tweets_from_followed(user_id)
             elif choice == '2':
-                self.tweet_search.search_tweets(user_id)  # ✅ Fix function call
+                self.tweet_search.search_tweets(user_id)  
             elif choice == '3':
                 self.search_interact.search_users(user_id)
             elif choice == '4':
@@ -84,7 +84,7 @@ class TwitterClone:
         self.db.close()
 
 if __name__ == "__main__":
-    app = None  # ✅ Prevent NameError if crash happens
+    app = None  
 
     try:
         app = TwitterClone()
@@ -92,5 +92,5 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"An error occurred: {e}")
     finally:
-        if app:  # ✅ Only close if app exists
+        if app:  
             app.close()
