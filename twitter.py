@@ -1,6 +1,8 @@
+from FavoriteList import FavoriteLists
 from database import Database
 from auth import Auth
 from ComposeTweets import TweetCompose
+from ViewTweets import TweetViewer
 from searchInteract import SearchInteract
 from UserManagement import UserManagement
 import os
@@ -13,8 +15,10 @@ class TwitterClone:
         self.db = Database('twitter.db')
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
+        self.tweet_view = TweetViewer(self.db)
         self.search_interact = SearchInteract(self.db)
         self.user_management = UserManagement(self.db)
+        self.fav_list = FavoriteLists(self.db)
         
         # Set up cross-references between components
         self.search_interact.set_tweet_composer(self.compose_tweet)
@@ -69,7 +73,7 @@ class TwitterClone:
             
             self._clear_screen()
             if choice == '1':
-                self.view_tweets_from_followed(user_id)
+                self.tweet_view.view_tweets_from_followed(user_id)
             elif choice == '2':
                 self.search_interact.search_tweets(user_id)
             elif choice == '3':
@@ -80,7 +84,7 @@ class TwitterClone:
             elif choice == '5':
                 self.profile_menu(user_id)
             elif choice == '6':
-                self.user_management.list_favorite_lists(user_id)
+                self.fav_list.list_favorite_lists(user_id)
             elif choice == '7':
                 print("Logging out...")
                 break
@@ -121,12 +125,12 @@ class TwitterClone:
         print(f"Phone: {user[2] or 'Not provided'}")
         input("\nPress Enter to continue...")
         
-    def view_tweets_from_followed(self, user_id):
-        """
-        Placeholder for viewing tweets from followed users.
-        """
-        print("\nThis feature is not yet implemented.")
-        input("\nPress Enter to continue...")
+    # def view_tweets_from_followed(self, user_id):
+    #     """
+    #     Placeholder for viewing tweets from followed users.
+    #     """
+    #     print("\nThis feature is not yet implemented.")
+    #     input("\nPress Enter to continue...")
 
     def close(self):
         """
