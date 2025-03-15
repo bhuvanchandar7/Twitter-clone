@@ -3,6 +3,7 @@ from auth import Auth
 from ComposeTweets import TweetCompose
 from searchInteract import SearchInteract
 from UserManagement import UserManagement
+from SearchTweets import TweetSearch
 import os
 
 class TwitterClone:
@@ -15,22 +16,17 @@ class TwitterClone:
         self.compose_tweet = TweetCompose(self.db)
         self.search_interact = SearchInteract(self.db)
         self.user_management = UserManagement(self.db)
-        
-        # Set up cross-references between components
+        self.tweet_search = TweetSearch(self.db, self.compose_tweet)  # ✅ Fix: Pass tweet_actions
+
+        # Set up cross-references
         self.search_interact.set_tweet_composer(self.compose_tweet)
 
     def _clear_screen(self):
-        """
-        Clear the terminal screen.
-        """
         os.system('cls' if os.name == 'nt' else 'clear')
 
     def main_menu(self):
-        """
-        Display the main menu.
-        """
         while True:
-            self._clear_screen()  # Clear the screen before displaying the main menu
+            self._clear_screen()
             print("\n--- Twitter Clone System ---")
             print("1. Login")
             print("2. Sign Up")
@@ -51,11 +47,8 @@ class TwitterClone:
                 input("Invalid choice. Press Enter to try again...")
 
     def logged_in_menu(self, user_id):
-        """
-        Display the logged-in menu.
-        """
         while True:
-            self._clear_screen()  # Clear the screen before displaying the logged-in menu
+            self._clear_screen()
             print(f"\n--- Welcome, User {user_id} ---")
             print("1. View Tweets from Followed Users")
             print("2. Search for Tweets")
@@ -71,7 +64,7 @@ class TwitterClone:
             if choice == '1':
                 self.view_tweets_from_followed(user_id)
             elif choice == '2':
-                self.search_interact.search_tweets(user_id)
+                self.tweet_search.search_tweets(user_id)  # ✅ Fix function call
             elif choice == '3':
                 self.search_interact.search_users(user_id)
             elif choice == '4':
@@ -87,58 +80,17 @@ class TwitterClone:
             else:
                 input("Invalid choice. Press Enter to try again...")
 
-    def profile_menu(self, user_id):
-        """
-        Display the profile submenu.
-        """
-        while True:
-            self._clear_screen()  # Clear the screen before displaying the profile menu
-            print("\n--- Profile ---")
-            print("1. Your Profile")
-            print("2. Your Followers")
-            print("3. Go Back")
-            
-            choice = input("Enter your choice (1-3): ")
-            
-            if choice == '1':
-                self.view_profile(user_id)
-            elif choice == '2':
-                self.user_management.list_followers(user_id)
-            elif choice == '3':
-                break
-            else:
-                print("Invalid choice. Please try again.")
-
-    def view_profile(self, user_id):
-        """
-        Display the logged-in user's profile.
-        """
-        self._clear_screen()  # Clear the screen before displaying the profile
-        user = self.db.fetch_one('SELECT name, email, phone FROM users WHERE usr = ?', (user_id,))
-        print("\n--- Your Profile ---")
-        print(f"Name: {user[0]}")
-        print(f"Email: {user[1]}")
-        print(f"Phone: {user[2] or 'Not provided'}")
-        input("\nPress Enter to continue...")
-        
-    def view_tweets_from_followed(self, user_id):
-        """
-        Placeholder for viewing tweets from followed users.
-        """
-        print("\nThis feature is not yet implemented.")
-        input("\nPress Enter to continue...")
-
     def close(self):
-        """
-        Close the database connection.
-        """
         self.db.close()
 
 if __name__ == "__main__":
+    app = None  # ✅ Prevent NameError if crash happens
+
     try:
         app = TwitterClone()
         app.main_menu()
     except Exception as e:
         print(f"An error occurred: {e}")
     finally:
-        app.close()
+        if app:  # ✅ Only close if app exists
+            app.close()
