@@ -1,13 +1,14 @@
 from database import Database
 from auth import Auth
 import os
+import sys
 
 class TwitterClone:
-    def __init__(self):
+    def __init__(self, db_name):
         """
         Initialize the Twitter Clone system.
         """
-        self.db = Database('twitter.db')
+        self.db = Database(db_name)
         self.auth = Auth(self.db)
 
     def _clear_screen(self):
@@ -120,8 +121,16 @@ class TwitterClone:
         self.db.close()
 
 if __name__ == "__main__":
+    
+    # Check if a database file name is provided as a command-line argument
+    if len(sys.argv) != 2:
+        print("Usage: python twitter.py <database_file>")
+        sys.exit(1)
+    
+    db_name = sys.argv[1]  # Get the database file name from the command line
+    
     try:
-        app = TwitterClone()
+        app = TwitterClone(db_name)
         app.main_menu()
     except Exception as e:
         print(f"An error occurred: {e}")
