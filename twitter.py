@@ -2,11 +2,8 @@ from FavoriteList import FavoriteLists
 from database import Database
 from auth import Auth
 from ComposeTweets import TweetCompose
-<<<<<<< HEAD
-=======
 from ViewTweets import TweetViewer
 from searchInteract import SearchInteract
->>>>>>> e68e92e581ea976de93db2d3aad16b396b22ebcc
 from UserManagement import UserManagement
 from TweetInteraction import TweetSearch
 from FavoriteList import FavoriteLists
@@ -21,18 +18,14 @@ class TwitterClone:
         self.db = Database(db_name)
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
-<<<<<<< HEAD
         self.user_management = UserManagement(self.db)
         self.tweet_search = TweetSearch(self.db, self.user_interact, self.compose_tweet) 
-=======
         self.tweet_view = TweetViewer(self.db)
         self.search_interact = SearchInteract(self.db)
-        self.user_management = UserManagement(self.db)
         self.fav_list = FavoriteLists(self.db)
         
         # Set up cross-references between components
         self.search_interact.set_tweet_composer(self.compose_tweet)
->>>>>>> e68e92e581ea976de93db2d3aad16b396b22ebcc
 
     def _clear_screen(self):
         os.system('cls' if os.name == 'nt' else 'clear')
@@ -75,11 +68,7 @@ class TwitterClone:
             
             self._clear_screen()
             if choice == '1':
-<<<<<<< HEAD
-                self.user_interact.view_tweets_from_followed(user_id)  
-=======
                 self.tweet_view.view_tweets_from_followed(user_id)
->>>>>>> e68e92e581ea976de93db2d3aad16b396b22ebcc
             elif choice == '2':
                 self.tweet_search.search_tweets(user_id)  
             elif choice == '3':
@@ -97,51 +86,10 @@ class TwitterClone:
             else:
                 input("Invalid choice. Press Enter to try again...")
 
-<<<<<<< HEAD
-    def profile_menu(self, user_id):
-        """
-        Display the profile submenu.
-        """
-        while True:
-            self._clear_screen()
-            print("\n--- Profile ---")
-            print("1. Your Profile")
-            print("2. Your Followers")
-            print("3. Go Back")
-            
-            choice = input("Enter your choice (1-3): ")
-            
-            if choice == '1':
-                self.view_profile(user_id)
-            elif choice == '2':
-                self.user_management.list_followers(user_id)
-            elif choice == '3':
-                break
-            else:
-                print("Invalid choice. Please try again.")
-
-    def view_profile(self, user_id):
-        """
-        Display the logged-in user's profile.
-        """
-        self._clear_screen()
-        user = self.db.fetch_one('SELECT name, email, phone FROM users WHERE usr = ?', (user_id,))
-        print("\n--- Your Profile ---")
-        print(f"Name: {user[0]}")
-        print(f"Email: {user[1]}")
-        print(f"Phone: {user[2] or 'Not provided'}")
-        input("\nPress Enter to continue...")
-
-=======
->>>>>>> e68e92e581ea976de93db2d3aad16b396b22ebcc
     def close(self):
         self.db.close()
 
 if __name__ == "__main__":
-<<<<<<< HEAD
-    app = None  
-
-=======
     
     # Check if a database file name is provided as a command-line argument
     if len(sys.argv) != 2:
@@ -150,16 +98,10 @@ if __name__ == "__main__":
     
     db_name = sys.argv[1]  # Get the database file name from the command line
     
->>>>>>> e68e92e581ea976de93db2d3aad16b396b22ebcc
     try:
         app = TwitterClone(db_name)
         app.main_menu()
     except Exception as e:
         print(f"An error occurred: {e}")
     finally:
-<<<<<<< HEAD
-        if app:  
-            app.close()
-=======
         app.close()
->>>>>>> e68e92e581ea976de93db2d3aad16b396b22ebcc
