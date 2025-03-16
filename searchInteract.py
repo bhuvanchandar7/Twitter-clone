@@ -14,13 +14,6 @@ class SearchInteract:
         Handles both user and tweet searching functionality.
         """
         self.db = db
-        self.compose_tweet = None  # Will be set by main application
-
-    def set_tweet_composer(self, compose_tweet):
-        """
-        Set the tweet composer from ComposeTweets.py
-        """
-        self.compose_tweet = compose_tweet
 
     #----------------------- USER SEARCH FUNCTIONALITY -----------------------#
     

@@ -29,7 +29,7 @@ class UserManagement:
             print("3. Go Back")
             
             choice = input("Enter your choice (1-3): ")
-            
+            self._clear_screen()
             if choice == '1':
                 self.view_profile(user_id)
             elif choice == '2':

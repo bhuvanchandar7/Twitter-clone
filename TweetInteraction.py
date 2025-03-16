@@ -172,7 +172,7 @@ class TweetSearch:
                     self.retweet(user_id, tid, writer_id)
                 elif choice == 4:
                     self.add_to_favorites(user_id, tid)
-                    self._clear_scree
+                    self._clear_screen()
                 elif choice == 5:
                     return
                 else:

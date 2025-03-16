@@ -19,13 +19,10 @@ class TwitterClone:
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
         self.user_management = UserManagement(self.db)
-        self.tweet_search = TweetSearch(self.db, self.user_interact, self.compose_tweet) 
-        self.tweet_view = TweetViewer(self.db)
         self.search_interact = SearchInteract(self.db)
+        self.tweet_search = TweetSearch(self.db, self.search_interact, self.compose_tweet)
+        self.tweet_view = TweetViewer(self.db)
         self.fav_list = FavoriteLists(self.db)
-        
-        # Set up cross-references between components
-        self.search_interact.set_tweet_composer(self.compose_tweet)
 
     def _clear_screen(self):
         os.system('cls' if os.name == 'nt' else 'clear')
@@ -72,7 +69,7 @@ class TwitterClone:
             elif choice == '2':
                 self.tweet_search.search_tweets(user_id)  
             elif choice == '3':
-                self.user_interact.search_users(user_id) 
+                self.search_interact.search_users(user_id) 
             elif choice == '4':
                 self.compose_tweet.post_tweet(user_id)
                 input("Press Enter to Continue")
