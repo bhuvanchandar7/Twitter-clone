@@ -2,15 +2,13 @@ import sqlite3
 import os
 
 class Database:
-    def __init__(self, db_name='prj-sample_W2025.db'):
-        script_dir = os.path.dirname(os.path.abspath(__file__))  # Get the directory of the current script
-        db_path = os.path.join(script_dir, db_name)  # Construct the full path to the database
-
-        if not os.path.exists(db_path):
-            raise FileNotFoundError(f"Database file '{db_name}' not found in script directory: {script_dir}")
-
-        self.conn = sqlite3.connect(db_path)
+    def __init__(self, db_name):
+        """
+        Initialize the Database class with a database connection.
+        """
+        self.conn = sqlite3.connect(db_name)
         self.cursor = self.conn.cursor()
+        self._enable_foreign_keys()
         self._create_tables()
 
     def _enable_foreign_keys(self):
@@ -26,7 +24,7 @@ class Database:
         """
         self.cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
-            usr INTEGER PRIMARY KEY AUTOINCREMENT,
+            usr INTEGER PRIMARY KEY,
             name TEXT NOT NULL,
             email TEXT UNIQUE NOT NULL,
             phone TEXT,
@@ -67,7 +65,7 @@ class Database:
 
         self.cursor.execute('''
         CREATE TABLE IF NOT EXISTS tweets (
-            tid INTEGER PRIMARY KEY AUTOINCREMENT,
+            tid INTEGER PRIMARY KEY,
             writer_id INTEGER,
             text TEXT NOT NULL,
             tdate DATE, 
