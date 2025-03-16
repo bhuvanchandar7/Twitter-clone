@@ -1,7 +1,6 @@
 from database import Database
 from auth import Auth
 from ComposeTweets import TweetCompose
-from UserInteraction import UserInteract
 from UserManagement import UserManagement
 from TweetInteraction import TweetSearch
 from FavoriteList import FavoriteLists
@@ -15,7 +14,6 @@ class TwitterClone:
         self.db = Database('twitter.db')
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
-        self.user_interact = UserInteract(self.db)  # Fixed: Renamed from SearchInteract
         self.user_management = UserManagement(self.db)
         self.tweet_search = TweetSearch(self.db, self.user_interact, self.compose_tweet) 
 
