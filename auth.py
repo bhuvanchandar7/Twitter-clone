@@ -60,13 +60,18 @@ class Auth:
                 print("\nPasswords do not match. Please try again.")
 
         try:
+            # Generate a new user ID
+            max_user_id = self.db.fetch_one('SELECT MAX(usr) FROM users;')[0]
+            user_id = 1 if max_user_id is None else max_user_id + 1
+
             # Insert user
             self.db.execute_query('''
-            INSERT INTO users (name, email, phone, pwd)
-            VALUES (?, ?, ?, ?)
-            ''', (name, email, phone, password))
+            INSERT INTO users (usr, name, email, phone, pwd)
+            VALUES (?, ?, ?, ?, ?)
+            ''', (user_id, name, email, phone, password))
             
             print("\nSignup successful!")
+            print(f"Your User ID is: {user_id}")  # Display the user ID
             input("Press Enter to continue...")
         except sqlite3.IntegrityError:
             print("\nEmail already exists.")
