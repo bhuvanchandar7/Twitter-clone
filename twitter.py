@@ -17,7 +17,7 @@ class TwitterClone:
         self.compose_tweet = TweetCompose(self.db)
         self.user_interact = UserInteract(self.db)  # Fixed: Renamed from SearchInteract
         self.user_management = UserManagement(self.db)
-        self.tweet_search = TweetSearch(self.db, self.compose_tweet) 
+        self.tweet_search = TweetSearch(self.db, self.user_interact, self.compose_tweet) 
 
     def _clear_screen(self):
         os.system('cls' if os.name == 'nt' else 'clear')
