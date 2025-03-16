@@ -3,21 +3,13 @@ from ComposeTweets import TweetCompose
 from FavoriteList import FavoriteLists
 
 class TweetSearch:
-    def __init__(self, db, tweet_actions):
+    def __init__(self, db, tweet_actions, compose_tweet):
         """
-        Initialize TweetSearch with a database instance and TweetActions.
+        Initialize TweetSearch with a database instance, TweetActions, and TweetCompose.
         """
         self.db = db
         self.tweet_actions = tweet_actions  # Handles replying, retweeting, adding to favorites 
-        #self.compose_tweet = compose_tweet  # Will be set later using set_tweet_composer
-        #self.reply_tweet = self.compose_tweet
-
-    #def set_tweet_composer(self, compose_tweet):
-        """
-        Set the tweet composer instance from ComposeTweets.py
-        """
-    #    self.compose_tweet = compose_tweet  # ✅ Assigns an instance properly
-
+        self.compose_tweet = compose_tweet  # ✅ Store the TweetCompose instance
 
    #----------------------- TWEET SEARCH FUNCTIONALITY -----------------------#
 
@@ -166,8 +158,8 @@ class TweetSearch:
                 if choice == 1:
                     self.view_tweet_statistics(tid)
                 elif choice == 2:  # ✅ Reply to tweet
-                    if self.compose_tweet:  # Ensure it's set before calling
-                        self.reply_tweet(user_id, replyto_tid=tid)  # ✅ Pass the reply-to tweet ID
+                    if self.compose_tweet:  # ✅ Ensure it is properly set
+                        self.compose_tweet.post_tweet(user_id, replyto_tid=tid)  # ✅ Call `post_tweet`
                     else:
                         print("\nTweet composer not available. Please try again later.")
                         input("\nPress Enter to continue...")
