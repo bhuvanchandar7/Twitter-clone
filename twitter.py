@@ -5,6 +5,8 @@ from ComposeTweets import TweetCompose
 from ViewTweets import TweetViewer
 from searchInteract import SearchInteract
 from UserManagement import UserManagement
+from TweetInteraction import TweetSearch
+from FavoriteList import FavoriteLists
 import os
 import sys
 
@@ -16,26 +18,18 @@ class TwitterClone:
         self.db = Database(db_name)
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
-        self.tweet_view = TweetViewer(self.db)
-        self.search_interact = SearchInteract(self.db)
         self.user_management = UserManagement(self.db)
+        self.search_interact = SearchInteract(self.db)
+        self.tweet_search = TweetSearch(self.db, self.search_interact, self.compose_tweet)
+        self.tweet_view = TweetViewer(self.db)
         self.fav_list = FavoriteLists(self.db)
-        
-        # Set up cross-references between components
-        self.search_interact.set_tweet_composer(self.compose_tweet)
 
     def _clear_screen(self):
-        """
-        Clear the terminal screen.
-        """
         os.system('cls' if os.name == 'nt' else 'clear')
 
     def main_menu(self):
-        """
-        Display the main menu.
-        """
         while True:
-            self._clear_screen()  # Clear the screen before displaying the main menu
+            self._clear_screen()
             print("\n--- Twitter Clone System ---")
             print("1. Login")
             print("2. Sign Up")
@@ -56,11 +50,8 @@ class TwitterClone:
                 input("Invalid choice. Press Enter to try again...")
 
     def logged_in_menu(self, user_id):
-        """
-        Display the logged-in menu.
-        """
         while True:
-            self._clear_screen()  # Clear the screen before displaying the logged-in menu
+            self._clear_screen()
             print(f"\n--- Welcome, User {user_id} ---")
             print("1. View Tweets from Followed Users")
             print("2. Search for Tweets")
@@ -76,9 +67,9 @@ class TwitterClone:
             if choice == '1':
                 self.tweet_view.view_tweets_from_followed(user_id)
             elif choice == '2':
-                self.search_interact.search_tweets(user_id)
+                self.tweet_search.search_tweets(user_id)  
             elif choice == '3':
-                self.search_interact.search_users(user_id)
+                self.search_interact.search_users(user_id) 
             elif choice == '4':
                 self.compose_tweet.post_tweet(user_id)
                 input("Press Enter to Continue")
@@ -93,9 +84,6 @@ class TwitterClone:
                 input("Invalid choice. Press Enter to try again...")
 
     def close(self):
-        """
-        Close the database connection.
-        """
         self.db.close()
 
 if __name__ == "__main__":
