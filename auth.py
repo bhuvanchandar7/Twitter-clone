@@ -66,7 +66,11 @@ class Auth:
             VALUES (?, ?, ?, ?)
             ''', (name, email, phone, password))
             
+            # Fetch the newly created user ID
+            user_id = self.db.fetch_one('SELECT usr FROM users WHERE email = ?', (email,))[0]
+            
             print("\nSignup successful!")
+            print(f"Your User ID is: {user_id}")  # Display the user ID
             input("Press Enter to continue...")
         except sqlite3.IntegrityError:
             print("\nEmail already exists.")
