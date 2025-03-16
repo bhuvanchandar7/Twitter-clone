@@ -1,5 +1,5 @@
 import os
-#from tabulate import tabulate
+from tabulate import tabulate
 
 class TweetViewer:
     def __init__(self, db):
@@ -66,7 +66,7 @@ class TweetViewer:
             centered_headers = [header.center(15) for header in headers]  # Center headers only
 
             # Display tweets in a table
-            print(results)
+            print(tabulate(results, headers=centered_headers, tablefmt="grid"))
 
             # Get total number of tweets only once
             if total_tweets == 0:
