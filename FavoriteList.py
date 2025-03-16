@@ -17,6 +17,7 @@ class FavoriteLists:
     def list_favorite_lists(self, user_id):
         """
         List all favorite lists for the current user and their contents.
+        Display in the format: List 1: tid1, tid2, tid3
         """
         while True:
             self._clear_screen()
@@ -59,13 +60,14 @@ class FavoriteLists:
                 '''
                 tweets = self.db.fetch_all(tweets_query, (user_id, lname))
                 
+                # Extract tweet IDs
                 tweet_ids = [str(tid[0]) for tid in tweets]
                 
-                print(f"\nList {i}: {lname}")
+                # Display list and tweet IDs in the desired format
                 if tweet_ids:
-                    print(f"    Tweets: {', '.join(tweet_ids)}")
+                    print(f"List {i}: {', '.join(tweet_ids)}")
                 else:
-                    print("    No tweets in this list")
+                    print(f"List {i}: No tweets in this list")
             
             print("\n1. Create a new list")
             print("2. View/Manage a list")
