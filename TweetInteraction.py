@@ -172,6 +172,7 @@ class TweetSearch:
                     self.retweet(user_id, tid, writer_id)
                 elif choice == 4:
                     self.add_to_favorites(user_id, tid)
+                    self._clear_screen()
                 elif choice == 5:
                     return
                 else:
@@ -234,3 +235,122 @@ class TweetSearch:
              print(f"\nAn error occurred: {e}")
              input("\nPress Enter to continue...")
              self._clear_screen()
+
+    def add_to_favorites(self, user_id, tid):
+        """
+        Add a tweet to a favorite list.
+        """
+        # Get user's favorite lists
+        lists = self.db.fetch_all(
+            'SELECT lname FROM lists WHERE owner_id = ?',
+            (user_id,)
+        )
+        
+        if not lists:
+            # No lists exist, create one
+            print("\nYou don't have any favorite lists. Let's create one.")
+            list_name = input("Enter a name for your new favorite list: ").strip()
+            
+            if not list_name:
+                print("List name cannot be empty.")
+                input("\nPress Enter to continue...")
+                return
+            
+            try:
+                self.db.execute_query(
+                    'INSERT INTO lists (owner_id, lname) VALUES (?, ?)',
+                    (user_id, list_name)
+                )
+                print(f"\nList '{list_name}' created successfully.")
+                
+                # Add tweet to the new list
+                try:
+                    self.db.execute_query(
+                        'INSERT INTO include (owner_id, lname, tid) VALUES (?, ?, ?)',
+                        (user_id, list_name, tid)
+                    )
+                    print(f"\nTweet added to list '{list_name}' successfully!")
+                    input("\nPress Enter to continue...")
+                except Exception as e:
+                    print(f"\nAn error occurred: {e}")
+                    input("\nPress Enter to continue...")
+                
+            except Exception as e:
+                print(f"\nAn error occurred: {e}")
+                input("\nPress Enter to continue...")
+            
+            return
+        
+        # Show existing lists
+        print("\nYour favorite lists:")
+        for i, (lname,) in enumerate(lists, 1):
+            print(f"{i}. {lname}")
+        print(f"{len(lists) + 1}. Create a new list")
+        
+        # Let user choose a list
+        try:
+            choice = int(input("\nSelect a list to add the tweet to: "))
+            
+            if choice == len(lists) + 1:
+                # Create a new list
+                list_name = input("Enter a name for your new favorite list: ").strip()
+                
+                if not list_name:
+                    print("List name cannot be empty.")
+                    input("\nPress Enter to continue...")
+                    return
+                
+                try:
+                    self.db.execute_query(
+                        'INSERT INTO lists (owner_id, lname) VALUES (?, ?)',
+                        (user_id, list_name)
+                    )
+                    print(f"\nList '{list_name}' created successfully.")
+                    
+                    # Add tweet to the new list
+                    try:
+                        self.db.execute_query(
+                            'INSERT INTO include (owner_id, lname, tid) VALUES (?, ?, ?)',
+                            (user_id, list_name, tid)
+                        )
+                        print(f"\nTweet added to list '{list_name}' successfully!")
+                        input("\nPress Enter to continue...")
+                    except Exception as e:
+                        print(f"\nAn error occurred: {e}")
+                        input("\nPress Enter to continue...")
+                except Exception as e:
+                    print(f"\nAn error occurred: {e}")
+                    input("\nPress Enter to continue...")
+                
+                return
+            elif 1 <= choice <= len(lists):
+                selected_list = lists[choice - 1][0]
+                
+                # Check if tweet is already in the list
+                existing_entry = self.db.fetch_one(
+                    'SELECT 1 FROM include WHERE owner_id = ? AND lname = ? AND tid = ?',
+                    (user_id, selected_list, tid)
+                )
+                
+                if existing_entry:
+                    print(f"\nThis tweet is already in the list '{selected_list}'.")
+                    input("\nPress Enter to continue...")
+                    return
+                
+                # Add tweet to the selected list
+                try:
+                    self.db.execute_query(
+                        'INSERT INTO include (owner_id, lname, tid) VALUES (?, ?, ?)',
+                        (user_id, selected_list, tid)
+                    )
+                    print(f"\nTweet added to list '{selected_list}' successfully!")
+                    input("\nPress Enter to continue...")
+                except Exception as e:
+                    print(f"\nAn error occurred: {e}")
+                    input("\nPress Enter to continue...")
+            else:
+                print("Invalid choice.")
+                input("\nPress Enter to continue...")
+        except ValueError:
+            print("Please enter a number.")
+            input("\nPress Enter to continue...")
