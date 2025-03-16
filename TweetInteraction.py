@@ -1,5 +1,6 @@
-from datetime import datetime
-#from tabulate import tabulate
+import os
+from ComposeTweets import TweetCompose
+from FavoriteList import FavoriteLists
 
 class TweetSearch:
     def __init__(self, db, tweet_actions):
@@ -8,6 +9,16 @@ class TweetSearch:
         """
         self.db = db
         self.tweet_actions = tweet_actions  # Handles replying, retweeting, adding to favorites 
+        #self.compose_tweet = compose_tweet  # Will be set later using set_tweet_composer
+        #self.reply_tweet = self.compose_tweet
+
+    #def set_tweet_composer(self, compose_tweet):
+        """
+        Set the tweet composer instance from ComposeTweets.py
+        """
+    #    self.compose_tweet = compose_tweet  # ✅ Assigns an instance properly
+
+
    #----------------------- TWEET SEARCH FUNCTIONALITY -----------------------#
 
     def search_tweets(self, user_id):
@@ -154,9 +165,9 @@ class TweetSearch:
                 
                 if choice == 1:
                     self.view_tweet_statistics(tid)
-                elif choice == 2:
-                    if self.compose_tweet:
-                        self.compose_tweet.post_tweet(user_id, tid)
+                elif choice == 2:  # ✅ Reply to tweet
+                    if self.compose_tweet:  # Ensure it's set before calling
+                        self.reply_tweet(user_id, replyto_tid=tid)  # ✅ Pass the reply-to tweet ID
                     else:
                         print("\nTweet composer not available. Please try again later.")
                         input("\nPress Enter to continue...")
@@ -170,3 +181,56 @@ class TweetSearch:
                     print("Invalid choice. Please try again.")
             except ValueError:
                 print("Please enter a number.")
+
+    def view_tweet_statistics(self, tid):
+         """
+         View statistics about the tweet:
+         - Number of retweets
+         - Number of replies
+         """
+         # Count retweets
+         retweet_count = self.db.fetch_one(
+             'SELECT COUNT(*) FROM retweets WHERE tid = ?',
+             (tid,)
+         )[0]
+         
+         # Count replies
+         reply_count = self.db.fetch_one(
+             'SELECT COUNT(*) FROM tweets WHERE replyto_tid = ?',
+             (tid,)
+         )[0]
+         
+         print("\n--- Tweet Statistics ---")
+         print(f"Number of retweets: {retweet_count}")
+         print(f"Number of replies: {reply_count}")
+         input("\nPress Enter to continue...")
+ 
+    def retweet(self, user_id, tid, writer_id):
+         """
+         Retweet a tweet (add to retweets table).
+         """
+         from datetime import date
+         
+         # Check if already retweeted
+         existing_retweet = self.db.fetch_one(
+             'SELECT 1 FROM retweets WHERE tid = ? AND retweeter_id = ?',
+             (tid, user_id)
+         )
+         
+         if existing_retweet:
+             print("\nYou have already retweeted this tweet.")
+             input("\nPress Enter to continue...")
+             return
+         
+         # Add retweet
+         try:
+             today = date.today().strftime("%Y-%m-%d")
+             self.db.execute_query(
+                 'INSERT INTO retweets (tid, retweeter_id, writer_id, spam, rdate) VALUES (?, ?, ?, ?, ?)',
+                 (tid, user_id, writer_id, 0, today)  # spam = 0 (not spam)
+             )
+             print("\nTweet retweeted successfully!")
+             input("\nPress Enter to continue...")
+         except Exception as e:
+             print(f"\nAn error occurred: {e}")
+             input("\nPress Enter to continue...")

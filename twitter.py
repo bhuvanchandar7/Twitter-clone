@@ -1,9 +1,10 @@
 from database import Database
 from auth import Auth
 from ComposeTweets import TweetCompose
-from searchInteract import SearchInteract
+from UserInteraction import UserInteract
 from UserManagement import UserManagement
-from SearchTweets import TweetSearch
+from TweetInteraction import TweetSearch
+from FavoriteList import FavoriteLists
 import os
 
 class TwitterClone:
@@ -14,12 +15,9 @@ class TwitterClone:
         self.db = Database('twitter.db')
         self.auth = Auth(self.db)
         self.compose_tweet = TweetCompose(self.db)
-        self.search_interact = SearchInteract(self.db)
+        self.user_interact = UserInteract(self.db)  # Fixed: Renamed from SearchInteract
         self.user_management = UserManagement(self.db)
-        self.tweet_search = TweetSearch(self.db, self.compose_tweet)  
-
-        # Set up cross-references
-        self.search_interact.set_tweet_composer(self.compose_tweet)
+        self.tweet_search = TweetSearch(self.db, self.compose_tweet) 
 
     def _clear_screen(self):
         os.system('cls' if os.name == 'nt' else 'clear')
@@ -62,11 +60,11 @@ class TwitterClone:
             
             self._clear_screen()
             if choice == '1':
-                self.view_tweets_from_followed(user_id)
+                self.user_interact.view_tweets_from_followed(user_id)  # ✅ Fixed function call
             elif choice == '2':
                 self.tweet_search.search_tweets(user_id)  
             elif choice == '3':
-                self.search_interact.search_users(user_id)
+                self.user_interact.search_users(user_id)  # ✅ Fixed function call
             elif choice == '4':
                 self.compose_tweet.post_tweet(user_id)
                 input("Press Enter to Continue")
@@ -79,6 +77,40 @@ class TwitterClone:
                 break
             else:
                 input("Invalid choice. Press Enter to try again...")
+
+    def profile_menu(self, user_id):
+        """
+        Display the profile submenu.
+        """
+        while True:
+            self._clear_screen()
+            print("\n--- Profile ---")
+            print("1. Your Profile")
+            print("2. Your Followers")
+            print("3. Go Back")
+            
+            choice = input("Enter your choice (1-3): ")
+            
+            if choice == '1':
+                self.view_profile(user_id)
+            elif choice == '2':
+                self.user_management.list_followers(user_id)
+            elif choice == '3':
+                break
+            else:
+                print("Invalid choice. Please try again.")
+
+    def view_profile(self, user_id):
+        """
+        Display the logged-in user's profile.
+        """
+        self._clear_screen()
+        user = self.db.fetch_one('SELECT name, email, phone FROM users WHERE usr = ?', (user_id,))
+        print("\n--- Your Profile ---")
+        print(f"Name: {user[0]}")
+        print(f"Email: {user[1]}")
+        print(f"Phone: {user[2] or 'Not provided'}")
+        input("\nPress Enter to continue...")
 
     def close(self):
         self.db.close()
