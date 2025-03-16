@@ -1,6 +1,4 @@
 import os
-from ComposeTweets import TweetCompose
-from FavoriteList import FavoriteLists
 
 class TweetSearch:
     def __init__(self, db, tweet_actions, compose_tweet):
@@ -9,7 +7,10 @@ class TweetSearch:
         """
         self.db = db
         self.tweet_actions = tweet_actions  # Handles replying, retweeting, adding to favorites 
-        self.compose_tweet = compose_tweet  # ✅ Store the TweetCompose instance
+        self.compose_tweet = compose_tweet  # Store the TweetCompose instance
+
+    def _clear_screen(self):
+        os.system('cls' if os.name == 'nt' else 'clear')
 
    #----------------------- TWEET SEARCH FUNCTIONALITY -----------------------#
 
@@ -127,7 +128,7 @@ class TweetSearch:
                     else:
                         print("Invalid choice. Please try again.")
                 except ValueError:
-                    print("Please enter a number.")
+                    print("Please enter a number.")        
 
     def tweet_options(self, user_id, tweet_data):
         """
@@ -139,13 +140,13 @@ class TweetSearch:
         - Go back
         """
         tid, writer_id, tdate, ttime, text = tweet_data
-        
-        print(f"\n--- Tweet Options for tid: {tid} ---")
-        print(f"Writer: {writer_id}")
-        print(f"Date: {tdate}, Time: {ttime}")
-        print(f"Text: \"{text}\"")
+        self._clear_screen()
         
         while True:
+            print(f"\n--- Tweet Options for tid: {tid} ---")
+            print(f"Writer: {writer_id}")
+            print(f"Date: {tdate}, Time: {ttime}")
+            print(f"Text: \"{text}\"")
             print("\n1. View tweet statistics")
             print("2. Reply to this tweet")
             print("3. Retweet")
@@ -154,12 +155,16 @@ class TweetSearch:
             
             try:
                 choice = int(input("\nEnter your choice (1-5): "))
-                
+                self._clear_screen()
+        
                 if choice == 1:
                     self.view_tweet_statistics(tid)
+                    self._clear_screen()
                 elif choice == 2:  # ✅ Reply to tweet
                     if self.compose_tweet:  # ✅ Ensure it is properly set
                         self.compose_tweet.post_tweet(user_id, replyto_tid=tid)  # ✅ Call `post_tweet`
+                        input("Press Enter to continue")
+                        self._clear_screen()
                     else:
                         print("\nTweet composer not available. Please try again later.")
                         input("\nPress Enter to continue...")
@@ -212,6 +217,7 @@ class TweetSearch:
          if existing_retweet:
              print("\nYou have already retweeted this tweet.")
              input("\nPress Enter to continue...")
+             self._clear_screen()
              return
          
          # Add retweet
@@ -223,6 +229,8 @@ class TweetSearch:
              )
              print("\nTweet retweeted successfully!")
              input("\nPress Enter to continue...")
+             self._clear_screen()
          except Exception as e:
              print(f"\nAn error occurred: {e}")
              input("\nPress Enter to continue...")
+             self._clear_screen()
