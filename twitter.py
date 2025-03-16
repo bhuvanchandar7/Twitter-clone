@@ -60,11 +60,11 @@ class TwitterClone:
             
             self._clear_screen()
             if choice == '1':
-                self.user_interact.view_tweets_from_followed(user_id)  # ✅ Fixed function call
+                self.user_interact.view_tweets_from_followed(user_id)  
             elif choice == '2':
                 self.tweet_search.search_tweets(user_id)  
             elif choice == '3':
-                self.user_interact.search_users(user_id)  # ✅ Fixed function call
+                self.user_interact.search_users(user_id) 
             elif choice == '4':
                 self.compose_tweet.post_tweet(user_id)
                 input("Press Enter to Continue")
