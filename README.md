@@ -47,7 +47,7 @@ The application is built using **Python** and **SQLite** for database management
     python twitter.py <database.db>
     ```
 
-# Members(Names and CCIDs)
+# Members and Breakdown
 |       Student Name         |   CCID    |                                        Work                                       |   Hours   |
 | -------------------------- | --------- | --------------------------------------------------------------------------------- | --------- |
 | Roshan Banisetti           | banisett  | Implemented the database, authentication system, and favorite list functionality. |     6     |
