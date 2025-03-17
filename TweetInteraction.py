@@ -93,6 +93,7 @@ class TweetSearch:
         """
         Display tweet search results with pagination (5 at a time).
         Allow selecting a tweet to see stats, reply, retweet, or add to favorites.
+        Added ability to go back to previous 5 tweets.
         """
         offset = 0
         total_tweets = len(results)
@@ -103,16 +104,55 @@ class TweetSearch:
             # Display 5 tweets at a time
             end_idx = min(offset + 5, total_tweets)
             
+            # Display current page information
+            current_page = (offset // 5) + 1
+            total_pages = (total_tweets + 4) // 5  # Ceiling division
+            print(f"Page {current_page} of {total_pages} (Showing tweets {offset+1}-{end_idx} of {total_tweets})")
+            
             for i, (tid, writer_id, tdate, ttime, text) in enumerate(results[offset:end_idx], 1):
                 print(f"   {i}. tid: {tid}, writer_id: {writer_id}, date: {tdate}, time: {ttime}")
                 print(f"      text: \"{text}\"")
                 print()
             
-            # Check if there are more tweets to display
-            if end_idx < total_tweets:
-                show_more = input("\nShow more tweets? (y/n): ").strip().lower()
-                if show_more == 'y':
+            # Navigation options
+            if offset > 0 and end_idx < total_tweets:
+                # Both previous and next are available
+                nav_choice = input("\nNavigation: (p)revious 5 tweets, (n)ext 5 tweets, or (s)elect a tweet: ").strip().lower()
+                if nav_choice == 'p':
+                    offset = max(0, offset - 5)
+                    continue
+                elif nav_choice == 'n':
                     offset += 5
+                    continue
+                elif nav_choice == 's':
+                    pass  # Continue to tweet selection
+                else:
+                    print("Invalid choice. Please try again.")
+                    input("\nPress Enter to continue...")
+                    continue
+            elif offset > 0:
+                # Only previous is available
+                nav_choice = input("\nNavigation: (p)revious 5 tweets or (s)elect a tweet: ").strip().lower()
+                if nav_choice == 'p':
+                    offset = max(0, offset - 5)
+                    continue
+                elif nav_choice == 's':
+                    pass  # Continue to tweet selection
+                else:
+                    print("Invalid choice. Please try again.")
+                    input("\nPress Enter to continue...")
+                    continue
+            elif end_idx < total_tweets:
+                # Only next is available
+                nav_choice = input("\nNavigation: (n)ext 5 tweets or (s)elect a tweet: ").strip().lower()
+                if nav_choice == 'n':
+                    offset += 5
+                    continue
+                elif nav_choice == 's':
+                    pass  # Continue to tweet selection
+                else:
+                    print("Invalid choice. Please try again.")
+                    input("\nPress Enter to continue...")
                     continue
             
             # Allow selecting a tweet
