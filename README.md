@@ -32,7 +32,7 @@ The application is built using **Python** and **SQLite** for database management
 1. **Clone the Repository**:
    Open your terminal or command prompt and run the following command to clone the repository:
    ```bash
-   https://github.com/cmput291-w25/w25-project1-notpetabyte.git
+   git clone https://github.com/cmput291-w25/w25-project1-notpetabyte.git
    ```
 2. **Install Required Libraries**:
   Install the tabulate library using pip:
