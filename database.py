@@ -22,6 +22,7 @@ class Database:
         """
         Create the necessary tables if they don't exist.
         """
+        # First create tables without foreign key constraints
         self.cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             usr INTEGER PRIMARY KEY,
@@ -53,19 +54,8 @@ class Database:
         ''')
 
         self.cursor.execute('''
-        CREATE TABLE IF NOT EXISTS include (
-            owner_id INTEGER,
-            lname TEXT,
-            tid INTEGER,
-            PRIMARY KEY (owner_id, lname, tid),
-            FOREIGN KEY (owner_id, lname) REFERENCES lists(owner_id, lname) ON DELETE CASCADE,
-            FOREIGN KEY (tid) REFERENCES tweets(tid) ON DELETE CASCADE
-        )
-        ''')
-
-        self.cursor.execute('''
         CREATE TABLE IF NOT EXISTS tweets (
-            tid INTEGER PRIMARY KEY,
+            tid INTEGER PRIMARY KEY ,
             writer_id INTEGER,
             text TEXT NOT NULL,
             tdate DATE, 
@@ -73,6 +63,17 @@ class Database:
             replyto_tid INTEGER,
             FOREIGN KEY (writer_id) REFERENCES users(usr) ON DELETE CASCADE,
             FOREIGN KEY (replyto_tid) REFERENCES tweets(tid) ON DELETE CASCADE
+        )
+        ''')
+
+        self.cursor.execute('''
+        CREATE TABLE IF NOT EXISTS include (
+            owner_id INTEGER,
+            lname TEXT,
+            tid INTEGER,
+            PRIMARY KEY (owner_id, lname, tid),
+            FOREIGN KEY (owner_id, lname) REFERENCES lists(owner_id, lname) ON DELETE CASCADE,
+            FOREIGN KEY (tid) REFERENCES tweets(tid) ON DELETE CASCADE
         )
         ''')
 
@@ -104,11 +105,19 @@ class Database:
         """
         Execute a SQL query.
         """
-        if params:
-            self.cursor.execute(query, params)
-        else:
-            self.cursor.execute(query)
-        self.conn.commit()
+        try:
+            if params:
+                self.cursor.execute(query, params)
+            else:
+                self.cursor.execute(query)
+            self.conn.commit()
+        except sqlite3.Error as e:
+            print(f"Database error: {e}")
+            print(f"Query: {query}")
+            if params:
+                print(f"Params: {params}")
+            self.conn.rollback()
+            raise
 
     def fetch_one(self, query, params=None):
         """
