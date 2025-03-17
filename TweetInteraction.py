@@ -98,6 +98,7 @@ class TweetSearch:
         total_tweets = len(results)
         
         while True:
+            self._clear_screen()  # Clear screen before displaying each page of tweets
             print("\n--- Search Results ---")
             # Display 5 tweets at a time
             end_idx = min(offset + 5, total_tweets)
@@ -119,6 +120,7 @@ class TweetSearch:
                 try:
                     choice = int(input("\nSelect a tweet for more options (or 0 to go back): "))
                     if choice == 0:
+                        self._clear_screen()  # Clear screen before returning
                         return
                     
                     if 1 <= choice <= min(5, end_idx - offset):
@@ -128,7 +130,7 @@ class TweetSearch:
                     else:
                         print("Invalid choice. Please try again.")
                 except ValueError:
-                    print("Please enter a number.")        
+                    print("Please enter a number.")    
 
     def tweet_options(self, user_id, tweet_data):
         """

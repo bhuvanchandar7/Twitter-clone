@@ -65,9 +65,9 @@ class FavoriteLists:
                 
                 # Display list and tweet IDs in the desired format
                 if tweet_ids:
-                    print(f"List {i}: {', '.join(tweet_ids)}")
+                    print(f"{lname}: {', '.join(tweet_ids)}")
                 else:
-                    print(f"List {i}: No tweets in this list")
+                    print(f"{lname}: No tweets in this list")
             
             print("\n1. Create a new list")
             print("2. View/Manage a list")
