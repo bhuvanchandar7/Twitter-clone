@@ -42,13 +42,27 @@ class Auth:
         """
         self._clear_screen()  # Clear the screen before displaying the signup screen
         print("\n--- Sign Up ---")
-        name = input("Full Name: ")
-        email = input("Email: ")
-        while '@' not in email or '.' not in email:
-            print("Invalid email. Please include '@' and '.'.")
-            email = input("Email: ")
-        phone = input("Phone Number (optional): ")
         
+        name = input("Full Name: ").strip()
+        while not name:
+            print("Name cannot be empty. Please enter your full name.")
+            name = input("Full Name: ").strip()
+
+        # Email validation loop
+        while True:
+            email = input("Email: ").strip()
+            if '@' in email and '.' in email:
+                # Check if the email is already in use
+                existing_user = self.db.fetch_one('SELECT usr FROM users WHERE email = ?', (email,))
+                if existing_user:
+                    print("\n⚠️  This email is already registered. Please use a different email or log in.")
+                    continue
+                break
+            else:
+                print("Invalid email format. Please include '@' and '.'.")
+
+        phone = input("Phone Number (optional): ").strip()
+
         # Password input with confirmation
         while True:
             password = getpass.getpass("Choose a password: ")
@@ -57,22 +71,23 @@ class Auth:
             if password == confirm_password:
                 break
             else:
-                print("\nPasswords do not match. Please try again.")
+                print("\n⚠️  Passwords do not match. Please try again.")
 
         try:
             # Generate a new user ID
             max_user_id = self.db.fetch_one('SELECT MAX(usr) FROM users;')[0]
             user_id = 1 if max_user_id is None else max_user_id + 1
 
-            # Insert user
+            # Insert new user into the database
             self.db.execute_query('''
             INSERT INTO users (usr, name, email, phone, pwd)
             VALUES (?, ?, ?, ?, ?)
             ''', (user_id, name, email, phone, password))
-            
-            print("\nSignup successful!")
-            print(f"Your User ID is: {user_id}")  # Display the user ID
+
+            print("\n✅ Signup successful!")
+            print(f"🎉 Your User ID is: {user_id}")  # Display the user ID
             input("Press Enter to continue...")
+            
         except sqlite3.IntegrityError:
-            print("\nEmail already exists.")
-            input("Press Enter to try again...")
+            print("\n⚠️  An error occurred during signup. Please try again.")
+            input("Press Enter to retry...")
