@@ -1,12 +1,5 @@
-"""
-combines both user and tweet search functionality, allowing users to:
+import os
 
-Search for users by keyword and view their profiles
-Search for tweets (supporting both regular keywords and hashtags)
-Interact with tweets (view statistics, reply, retweet, add to favorites)
-Follow/unfollow users
-View paginated tweet lists (5 at a time)
-"""
 class SearchInteract:
     def __init__(self, db):
         """
@@ -14,6 +7,12 @@ class SearchInteract:
         Handles both user and tweet searching functionality.
         """
         self.db = db
+
+    def clear_screen(self):
+        """
+        Clear the terminal screen based on the operating system.
+        """
+        os.system('cls' if os.name == 'nt' else 'clear')
 
     #----------------------- USER SEARCH FUNCTIONALITY -----------------------#
     
@@ -26,8 +25,8 @@ class SearchInteract:
         keyword = input("\nEnter a keyword to search for users: ").strip()
         if not keyword:
             print("Search keyword cannot be empty!")
-            input("\nPress Enter to continue...")
-            return
+            input("\nPress Enter to try again...")
+            return self.search_users(user_id)  # Restart the search process
 
         # Search for users with the keyword in their name (case-insensitive)
         query = '''
@@ -40,13 +39,14 @@ class SearchInteract:
 
         if not results:
             print(f"\nNo users found with '{keyword}' in their name.")
-            input("\nPress Enter to continue...")
-            return
+            input("\nPress Enter to try again...")
+            return self.search_users(user_id)  # Restart the search process
 
         offset = 0
         total_users = len(results)
 
         while True:
+            self.clear_screen()
             print("\n--- Search Results ---")
             # Display 5 users at a time
             end_idx = min(offset + 5, total_users)
@@ -64,12 +64,14 @@ class SearchInteract:
             # Allow selecting a user
             while True:
                 try:
-                    choice = int(input("\nSelect a user to view details (or 0 to go back): "))
-                    if choice == 0:
+                    choice = input("\nSelect a user to view details (or 0 to go back): ")
+                    if choice == '0':
                         return
                     
+                    choice = int(choice)
                     if 1 <= choice <= min(5, end_idx - offset):
                         selected_user_id = results[offset + choice - 1][0]
+                        self.clear_screen()  # Clear screen when viewing a user
                         self.view_user_details(user_id, selected_user_id)
                         return
                     else:
@@ -152,18 +154,22 @@ class SearchInteract:
             print("   3. Go back")
             
             try:
-                choice = int(input("\nEnter your choice (1-3): "))
+                choice = input("\nEnter your choice (1-3): ")
                 
-                if choice == 1:
+                if choice == '1':
+                    self.clear_screen()  # Clear screen when following/unfollowing
                     if not is_following:
                         self.follow_user(current_user_id, selected_user_id)
                     else:
                         self.unfollow_user(current_user_id, selected_user_id)
-                    return
-                elif choice == 2:
+                    # After follow/unfollow, refresh the user details
+                    return self.view_user_details(current_user_id, selected_user_id)
+                elif choice == '2':
+                    self.clear_screen()  # Clear screen when viewing more tweets
                     self.view_more_tweets(selected_user_id)
-                    return
-                elif choice == 3:
+                    return self.view_user_details(current_user_id, selected_user_id)
+                elif choice == '3':
+                    self.clear_screen()  # Clear screen when going back
                     return
                 else:
                     print("Invalid choice. Please try again.")
@@ -229,6 +235,8 @@ class SearchInteract:
         offset = 0
         
         while True:
+            self.clear_screen()  # Clear screen for each page of tweets
+            
             # Get total tweet count
             total_tweets = self.db.fetch_one(
                 'SELECT COUNT(*) FROM tweets WHERE writer_id = ?',
@@ -238,6 +246,7 @@ class SearchInteract:
             if total_tweets == 0:
                 print("\nThis user has no tweets.")
                 input("\nPress Enter to continue...")
+                self.clear_screen()  # Clear screen before returning
                 return
             
             # Get tweets with pagination
@@ -255,6 +264,7 @@ class SearchInteract:
             if not tweets:
                 print("\nNo more tweets to display.")
                 input("\nPress Enter to continue...")
+                self.clear_screen()  # Clear screen before returning
                 return
             
             print("\n--- More Tweets ---")
@@ -262,22 +272,28 @@ class SearchInteract:
                 print(f"   {i}. tid: {tid}, date: {tdate}, time: {ttime}, text: \"{text}\"")
             
             # Navigation options
-            if offset > 0:
-                if offset + 5 < total_tweets:
-                    choice = input("\nPrevious page? (p), Next page? (n), Go back? (b): ").strip().lower()
-                else:
-                    choice = input("\nPrevious page? (p), Go back? (b): ").strip().lower()
-            else:
-                if offset + 5 < total_tweets:
-                    choice = input("\nNext page? (n), Go back? (b): ").strip().lower()
-                else:
-                    choice = input("\nGo back? (b): ").strip().lower()
+            navigation_prompt = "\n"
+            valid_choices = ['b']  # 'b' is always valid
             
-            if choice == 'p' and offset > 0:
+            if offset > 0:
+                navigation_prompt += "Previous page (p), "
+                valid_choices.append('p')
+                
+            if offset + 5 < total_tweets:
+                navigation_prompt += "Next page (n), "
+                valid_choices.append('n')
+                
+            navigation_prompt += "Go back (b): "
+            
+            choice = input(navigation_prompt).strip().lower()
+            
+            if choice == 'p' and 'p' in valid_choices:
                 offset -= 5
-            elif choice == 'n' and offset + 5 < total_tweets:
+            elif choice == 'n' and 'n' in valid_choices:
                 offset += 5
             elif choice == 'b':
+                self.clear_screen()  # Clear screen before returning to user details
                 return
             else:
                 print("Invalid choice. Please try again.")
+                input("\nPress Enter to continue...")
