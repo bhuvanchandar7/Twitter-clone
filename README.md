@@ -48,12 +48,12 @@ The application is built using **Python** and **SQLite** for database management
     ```
 
 # Members(Names and CCIDs)
-|       Student Name         |   CCID    |
-| -------------------------- | --------- |
-| Roshan Banisetti           | banisett  |
-| Bhuvana Chandar Veeravalli | bhuvanac  |
-| Tabrez Anwar               | tabrez1   |
-| Devesh Balaji Kotapally    | kotapall  |
+|       Student Name         |   CCID    |                                        Work                                       |   Hours   |
+| -------------------------- | --------- | --------------------------------------------------------------------------------- | --------- |
+| Roshan Banisetti           | banisett  | Implemented the database, authentication system, and favorite list functionality. |     6     |
+| Bhuvana Chandar Veeravalli | bhuvanac  | Conducted debugging, and implemented tweet interaction, and viewing features.     |     6     |
+| Tabrez Anwar               | tabrez1   | Developed tweet composition, and conducted final system integration, and testing. |     6     |
+| Devesh Balaji Kotapally    | kotapall  | Implemented searching user and tweets, and user management functionality.         |     6     |
 
 ## Any Collaboration or Citations(or a line that says "You did not collaborate with anyone else")
 
