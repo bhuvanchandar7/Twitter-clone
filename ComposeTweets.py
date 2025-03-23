@@ -76,7 +76,7 @@ class TweetCompose:
         """
         Extracts hashtags from tweet text (case-insensitive).
         """
-        return list(set(word[1:].lower() for word in text.split() if word.startswith("#")))
+        return list(set(word[0:].lower() for word in text.split() if word.startswith("#")))
 
     def add_hashtags(self, tweet_id, hashtags):
         """

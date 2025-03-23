@@ -41,7 +41,7 @@ class TweetSearch:
         for keyword in keywords:
             if keyword.startswith('#'):
                 # Hashtag search (use hashtag_mentions table)
-                hashtag = keyword[1:].lower()  # Remove # and convert to lowercase
+                hashtag = keyword[0:].lower()  # Remove # and convert to lowercase
                 hashtag_params.append(hashtag)
             else:
                 # Regular text search
